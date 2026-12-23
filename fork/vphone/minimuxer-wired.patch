@@ -1,0 +1,13 @@
+diff --git a/Sources/MinimuxerImpl.swift b/Sources/MinimuxerImpl.swift
+index 4c05971..9d62816 100644
+--- a/Sources/MinimuxerImpl.swift
++++ b/Sources/MinimuxerImpl.swift
+@@ -116,7 +116,7 @@ final internal class MinimuxerImpl: MinimuxerAPI {
+ 
+         // check connection status first
+         if withNetworkCheck && !(
+-            self.network.isWifiSatisfied   /* ||
++            self.network.isWifiSatisfied || self.network.isWiredSatisfied || self.network.isBridgeSatisfied /* ||
+             self.network.isWiredSatisfied     ||
+             self.network.isUsbSatisfied       ||
+             self.network.isBridgeSatisfied */
