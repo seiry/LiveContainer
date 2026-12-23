@@ -49,7 +49,7 @@ git -C Dependencies/minimuxer checkout -- Sources/MinimuxerImpl.swift
 Then, in this repository:
 
 ```sh
-VERSION=3.8.16-nightly.5 SIDESTORE_IPA=<SideStore>/SideStore.ipa fork/release.sh --dry-run
+VERSION=3.8.17-nightly.1 SIDESTORE_IPA=<SideStore>/SideStore.ipa fork/release.sh --dry-run
 ```
 
 `lab.py` finds buttons by their label. SideStore is in English; set the virtual iPhone to match if a step cannot

@@ -1,4 +1,4 @@
-"""Write the SideStore source for one release: make_feed.py <template> <ipa> <version> <commit> <output>"""
+"""Write the SideStore source for one release: make_feed.py <template> <ipa> <version> <upstream version> <commit> <output>"""
 
 import hashlib
 import json
@@ -18,7 +18,7 @@ def packaged_info(ipa):
 
 
 def main():
-    template, ipa, version, commit, output = sys.argv[1:]
+    template, ipa, version, upstream, commit, output = sys.argv[1:]
     info = packaged_info(ipa)
     if info["CFBundleShortVersionString"] != version:
         sys.exit(f"The IPA says {info['CFBundleShortVersionString']}, not {version}")
@@ -29,7 +29,7 @@ def main():
     release = {
         "version": version,
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "localizedDescription": f"Unofficial fork build from {commit}. Changes: {REPO}/releases/tag/v{version}",
+        "localizedDescription": f"Unofficial fork build {commit}, based on LiveContainer {upstream}. Changes: {REPO}/releases/tag/v{version}",
         "downloadURL": f"{REPO}/releases/download/v{version}/LiveContainer+SideStore.ipa",
         "size": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),

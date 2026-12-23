@@ -18,7 +18,9 @@ fi
 
 base=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' LiveContainer/Info.plist)
 last=$(gh release list -R "$repo" -L 100 --json tagName -q '.[].tagName' | sed -nE 's/^v.*-nightly\.([0-9]+)$/\1/p' | sort -n | tail -1)
-version=${VERSION:-$base-nightly.$(( ${last:-5} + 1 ))}
+# 3.8.16-nightly.1 sorts below 3.8.16, so our builds on top of it are 3.8.17 pre-releases.
+next_patch="${base%.*}.$(( ${base##*.} + 1 ))"
+version=${VERSION:-$next_patch-nightly.$(( ${last:-5} + 1 ))}
 out="$root/fork/build/$version"
 [ ! -e "$out" ] || { echo "$out exists already" >&2; exit 1; }
 mkdir -p "$out"
@@ -41,7 +43,7 @@ fi
     || { tail -20 "$out/package.log" >&2; exit 1; }
 
 ipa="$out/LiveContainer+SideStore.ipa"
-python3 fork/make_feed.py .github/apps_ss_lc.json "$ipa" "$version" "$(git log -1 --format=%h)" "$out/apps_ss_lc.json"
+python3 fork/make_feed.py .github/apps_ss_lc.json "$ipa" "$version" "$base" "$(git log -1 --format=%h)" "$out/apps_ss_lc.json"
 shasum -a 256 "$ipa"
 
 if [ "$dry_run" = yes ]; then

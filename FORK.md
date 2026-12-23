@@ -54,13 +54,12 @@ outside LiveContainer. Inside LiveContainer the declared name works.
 SideStore reads `https://github.com/seiry/LiveContainer/releases/latest/download/apps_ss_lc.json`. Beta updates
 are on by default in the bundled SideStore, on the `nightly` track.
 
-- Versions read `<upstream version>-nightly.<N>`, for example `3.8.16-nightly.6`. `N` always increases, also
-  across upstream versions.
+- Versions read `<next upstream patch>-nightly.<N>`: builds on top of upstream 3.8.16 are `3.8.17-nightly.7` and
+  so on. `N` always increases, also across upstream versions. The next patch matters because a pre-release sorts
+  below its release: SideStore offered plain `3.8.16` as an update to `3.8.16-nightly.6`.
 - The feed offers the same IPA on the `nightly` and the `stable` track. SideStore ignores a nightly that sorts
-  below the stable release, and `3.8.16-nightly.6` sorts below `3.8.16`.
+  below the stable release, and phones with beta updates off read the stable track only.
 - The nightly entry also carries `buildVersion`, because SideStore stores one row per version and build.
-- Builds before `nightly.6` report plain `3.8.16` and have beta updates off. Turn on
-  *Settings > Enable Beta Updates* there once, or install the new IPA by hand.
 
 ## Release
 
