@@ -14445,6 +14445,52 @@
         }
       }
     },
+    "lc.container.realAppGroups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real App Groups"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真实 App Group"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真實 App Group"
+          }
+        }
+      }
+    },
+    "lc.container.realAppGroupsDesc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on a group to give this app the system container shared with other apps signed by the same team. Other groups stay simulated. The SideStore and AltStore groups hold the data of LiveContainer and the store."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开后，此 App 会使用系统中真实的组容器，可与同一账号签名的其他 App 共享数据；未打开的组仍由 LiveContainer 模拟。SideStore 和 AltStore 组中存有 LiveContainer 与商店自身的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，此 App 會使用系統中真實的群組容器，可與同一帳號簽署的其他 App 共享資料；未開啟的群組仍由 LiveContainer 模擬。SideStore 和 AltStore 群組中存有 LiveContainer 與商店本身的資料。"
+          }
+        }
+      }
+    },
     "lc.container.removeContainer" : {
       "extractionState" : "manual",
       "localizations" : {

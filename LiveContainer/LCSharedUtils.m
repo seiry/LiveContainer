@@ -118,6 +118,25 @@ NSString* FBSOpenApplicationOptionKeyPayloadURL = @"__PayloadURL";
     return appGroupPath;
 }
 
++ (NSArray<NSString *> *)signedAppGroups {
+    static NSArray<NSString *> *groups = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        void *task = SecTaskCreateFromSelf(NULL);
+        if (!task) return;
+        id value = CFBridgingRelease(SecTaskCopyValueForEntitlement(task, CFSTR("com.apple.security.application-groups"), NULL));
+        CFRelease(task);
+        if ([value isKindOfClass:NSArray.class]) groups = value;
+    });
+    return groups ?: @[];
+}
+
++ (NSString *)portableAppGroupID:(NSString *)groupID {
+    NSString *teamSuffix = [@"." stringByAppendingString:[self teamIdentifier] ?: @""];
+    if (teamSuffix.length == 1 || ![groupID hasSuffix:teamSuffix]) return groupID;
+    return [groupID substringToIndex:groupID.length - teamSuffix.length];
+}
+
 + (NSString *)certificatePassword {
     NSUserDefaults* nud = NSUserDefaults.lcSharedDefaults ?: NSUserDefaults.standardUserDefaults;
     return [nud objectForKey:@"LCCertificatePassword"];

@@ -9,16 +9,49 @@
 BOOL isolateAppGroup = NO;
 static NSString *extensionParentContainerPath;
 void* webKitHeader = 0;
+static NSURL *(*originalContainerURL)(NSFileManager *, SEL, NSString *);
+
+static void HookContainerURL(void) {
+    SEL selector = @selector(containerURLForSecurityApplicationGroupIdentifier:);
+    originalContainerURL = (void *)class_getMethodImplementation(NSFileManager.class, selector);
+    swizzle(NSFileManager.class, selector, @selector(hook_containerURLForSecurityApplicationGroupIdentifier:));
+}
+
+NSString *LCRealAppGroupForIdentifier(NSString *identifier) {
+    static NSDictionary<NSString *, NSString *> *realGroups = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSArray *enabled = NSUserDefaults.guestContainerInfo[@"realAppGroups"];
+        NSMutableDictionary *groups = [NSMutableDictionary dictionary];
+        for (NSString *signedGroup in LCSharedUtils.signedAppGroups) {
+            NSString *portable = [LCSharedUtils portableAppGroupID:signedGroup];
+            if (![enabled containsObject:portable]) continue;
+            groups[portable] = signedGroup;
+            groups[signedGroup] = signedGroup;
+        }
+        realGroups = groups;
+    });
+    return identifier ? realGroups[identifier] : nil;
+}
+
+NSString *LCRealAppGroupPath(NSString *realGroup) {
+    if (!realGroup) return nil;
+    NSFileManager *fm = NSFileManager.defaultManager;
+    SEL selector = @selector(containerURLForSecurityApplicationGroupIdentifier:);
+    NSURL *url = originalContainerURL ? originalContainerURL(fm, selector, realGroup) : [fm containerURLForSecurityApplicationGroupIdentifier:realGroup];
+    return url.path;
+}
+
 void NSFMGuestExtensionHooksInit(NSString *parentContainerPath) {
     extensionParentContainerPath = parentContainerPath;
     isolateAppGroup = [NSUserDefaults.guestContainerInfo[@"isolateAppGroup"] boolValue];
-    swizzle(NSFileManager.class, @selector(containerURLForSecurityApplicationGroupIdentifier:), @selector(hook_containerURLForSecurityApplicationGroupIdentifier:));
+    HookContainerURL();
 }
 
 void NSFMGuestHooksInit(void) {
     NSDictionary* infoDict = [NSUserDefaults guestContainerInfo];
     isolateAppGroup = [infoDict[@"isolateAppGroup"] boolValue];
-    swizzle(NSFileManager.class, @selector(containerURLForSecurityApplicationGroupIdentifier:), @selector(hook_containerURLForSecurityApplicationGroupIdentifier:));
+    HookContainerURL();
     
     /// To fix https://github.com/LiveContainer/LiveContainer/issues/888 i.e. WebKit being unable to save cookie issue, we have to hook -[NSFileManager createDirectoryAtPath:withIntermediateDirectories:attributes:error:] so that WebKit still creates bookmark for the symlinked lc's cookies folder, which is resolved by the kernel to the app's cookies folder
     /// see https://github.com/apple-oss-distributions/WebKit/blob/0c8cf3581e5c01d970ea411128007c9325ba2d48/Source/WebKit/Shared/Cocoa/SandboxExtensionCocoa.mm#L159 and https://github.com/apple-oss-distributions/WebKit/blob/0c8cf3581e5c01d970ea411128007c9325ba2d48/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStore.cpp#L2225
@@ -45,6 +78,8 @@ void NSFMGuestHooksInit(void) {
     if([groupIdentifier isEqualToString:[NSClassFromString(@"LCSharedUtils") appGroupID]]) {
         return [NSURL fileURLWithPath: NSUserDefaults.lcAppGroupPath];
     }
+    NSString *realPath = LCRealAppGroupPath(LCRealAppGroupForIdentifier(groupIdentifier));
+    if (realPath) return [NSURL fileURLWithPath:realPath isDirectory:YES];
     NSURL *result;
     if(isolateAppGroup) {
         NSString *homePath = extensionParentContainerPath ?: @(getenv("HOME"));

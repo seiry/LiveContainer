@@ -124,6 +124,11 @@ bool isAppleIdentifier(NSString* identifier) {
     if(user == kCFPreferencesAnyUser) {
         user = kCFPreferencesCurrentUser;
     }
+    NSString *realGroup = LCRealAppGroupForIdentifier((__bridge NSString *)domain);
+    NSString *realPath = LCRealAppGroupPath(realGroup);
+    if (realPath) {
+        return [self hook_initWithDomain:(__bridge CFStringRef)realGroup user:user byHost:host containerPath:(__bridge CFStringRef)realPath containingPreferences:arg5];
+    }
     return [self hook_initWithDomain:domain user:user byHost:host containerPath:(__bridge CFStringRef)appContainerPath containingPreferences:arg5];
 }
 @end

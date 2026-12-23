@@ -18,6 +18,7 @@ class LCContainer : ObservableObject, Hashable {
     var bookmarkResolveContinuation: UnsafeContinuation<(), Never>? = nil
     
     @Published var isolateAppGroup : Bool
+    @Published var realAppGroups : Set<String> = []
 
     @Published var spoofIdentifierForVendor : Bool {
         didSet {
@@ -112,6 +113,7 @@ class LCContainer : ObservableObject, Hashable {
             let plistInfo = try PropertyListSerialization.propertyList(from: Data(contentsOf: infoDictUrl), format: nil)
             if let plistInfo = plistInfo as? [String : Any] {
                 isolateAppGroup = plistInfo["isolateAppGroup"] as? Bool ?? false
+                realAppGroups = Set(plistInfo["realAppGroups"] as? [String] ?? [])
                 spoofIdentifierForVendor = plistInfo["spoofIdentifierForVendor"] as? Bool ?? false
                 spoofedIdentifier = plistInfo["spoofedIdentifierForVendor"] as? String
             }
@@ -137,6 +139,7 @@ class LCContainer : ObservableObject, Hashable {
             "name" : name,
             "keychainGroupId" : keychainGroupId,
             "isolateAppGroup" : isolateAppGroup,
+            "realAppGroups" : realAppGroups.sorted(),
             "spoofIdentifierForVendor": spoofIdentifierForVendor
         ]
         if let spoofedIdentifier {
@@ -167,6 +170,7 @@ class LCContainer : ObservableObject, Hashable {
         }
         name = infoDict["name"] as? String ?? "ERROR"
         isolateAppGroup = infoDict["isolateAppGroup"] as? Bool ?? false
+        realAppGroups = Set(infoDict["realAppGroups"] as? [String] ?? [])
         spoofIdentifierForVendor = infoDict["spoofIdentifierForVendor"] as? Bool ?? false
         spoofedIdentifier = infoDict["spoofedIdentifierForVendor"] as? String
     }

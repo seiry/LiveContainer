@@ -94,6 +94,20 @@ struct LCContainerView : View {
                     Text("lc.container.defaultContainerDesc".loc)
                 }
                 
+                if !availableAppGroups.isEmpty {
+                    Section {
+                        ForEach(availableAppGroups, id: \.self) { group in
+                            Toggle(isOn: realAppGroupBinding(group)) {
+                                Text(group)
+                            }
+                        }
+                    } header: {
+                        Text("lc.container.realAppGroups".loc)
+                    } footer: {
+                        Text("lc.container.realAppGroupsDesc".loc)
+                    }
+                }
+                
                 Section {
                     Toggle(isOn: $container.spoofIdentifierForVendor) {
                         Text("lc.container.spoofIdentifierForVendor".loc)
@@ -234,6 +248,23 @@ struct LCContainerView : View {
         
     }
     
+    private var availableAppGroups: [String] {
+        LCSharedUtils.signedAppGroups().compactMap { LCSharedUtils.portableAppGroupID($0) }.sorted()
+    }
+
+    private func realAppGroupBinding(_ group: String) -> Binding<Bool> {
+        Binding {
+            container.realAppGroups.contains(group)
+        } set: { enabled in
+            if enabled {
+                container.realAppGroups.insert(group)
+            } else {
+                container.realAppGroups.remove(group)
+            }
+            saveContainer()
+        }
+    }
+
     func saveIDFV() {
         guard let newIDFV = UUID(uuidString: typingIDFV) else {
             errorInfo = "lc.container.invalidIDFV".loc

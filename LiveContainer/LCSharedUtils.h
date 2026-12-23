@@ -4,6 +4,8 @@
 + (NSString*) teamIdentifier;
 + (NSString *)appGroupID;
 + (NSURL*) appGroupPath;
++ (NSArray<NSString *> *)signedAppGroups;
++ (NSString *)portableAppGroupID:(NSString *)groupID;
 + (NSString *)certificatePassword;
 + (BOOL)launchToGuestAppWithClassicMode:(NSUInteger)classicMode;
 + (BOOL)launchToGuestAppWithURL:(NSURL *)url;
