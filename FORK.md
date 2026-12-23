@@ -54,11 +54,13 @@ outside LiveContainer. Inside LiveContainer the declared name works.
 SideStore reads `https://github.com/seiry/LiveContainer/releases/latest/download/apps_ss_lc.json`. Beta updates
 are on by default in the bundled SideStore, on the `nightly` track.
 
-- Versions read `<next upstream patch>-nightly.<N>`: builds on top of upstream 3.8.16 are `3.8.17-nightly.7` and
-  so on. `N` always increases, also across upstream versions. The next patch matters because a pre-release sorts
-  below its release: SideStore offered plain `3.8.16` as an update to `3.8.16-nightly.6`.
-- The feed offers the same IPA on the `nightly` and the `stable` track. SideStore ignores a nightly that sorts
-  below the stable release, and phones with beta updates off read the stable track only.
+- The fork has its own version line. It starts at `3.9.0`, and `fork/release.sh` raises the last number every time.
+  The release notes and the feed name the upstream version. To start a new minor version, publish it once with a
+  tag such as `v3.10.0`, and the script continues from there.
+- Do not go back to a suffix such as `3.8.16-nightly.6`. A pre-release sorts below its release, so SideStore offered
+  plain `3.8.16` as an update to it.
+- The feed offers the same IPA on the `nightly` and the `stable` track, so updates arrive with beta updates on or
+  off. SideStore ignores a nightly that sorts below the stable release.
 - The nightly entry also carries `buildVersion`, because SideStore stores one row per version and build.
 
 ## Release

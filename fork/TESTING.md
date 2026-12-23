@@ -49,7 +49,7 @@ git -C Dependencies/minimuxer checkout -- Sources/MinimuxerImpl.swift
 Then, in this repository:
 
 ```sh
-VERSION=3.8.17-nightly.1 SIDESTORE_IPA=<SideStore>/SideStore.ipa fork/release.sh --dry-run
+VERSION=3.8.99 SIDESTORE_IPA=<SideStore>/SideStore.ipa fork/release.sh --dry-run
 ```
 
 `lab.py` finds buttons by their label. SideStore is in English; set the virtual iPhone to match if a step cannot
@@ -94,7 +94,7 @@ Otherwise the test registers a useless `eu.seiry.tech.<TeamID>.<TeamID>` on your
 - **Real app groups per container.** Build the probe with `fork/vphone/group-probe/build.sh`. Install it once inside
   LiveContainer and once through SideStore. With the setting off, the guest only sees simulated folders. With
   `group.eu.seiry.tech` on, both copies read each other's files and `UserDefaults`. Undeclared groups stay denied.
-- **Update.** Install a package with a lower `nightly` number. My Apps must offer the published version, and the
+- **Update.** Install a package with a lower version. My Apps must offer the published version, and the
   installation must pass SideStore's version and hash checks.
 
 ## Not covered

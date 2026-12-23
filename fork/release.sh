@@ -17,10 +17,10 @@ if [ "$dry_run" = no ]; then
 fi
 
 base=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' LiveContainer/Info.plist)
-last=$(gh release list -R "$repo" -L 100 --json tagName -q '.[].tagName' | sed -nE 's/^v.*-nightly\.([0-9]+)$/\1/p' | sort -n | tail -1)
-# 3.8.16-nightly.1 sorts below 3.8.16, so our builds on top of it are 3.8.17 pre-releases.
-next_patch="${base%.*}.$(( ${base##*.} + 1 ))"
-version=${VERSION:-$next_patch-nightly.$(( ${last:-5} + 1 ))}
+last=$(gh release list -R "$repo" -L 100 --json tagName -q '.[].tagName' | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | sort -V | tail -1)
+next=3.9.0
+[ -z "$last" ] || next="${last%.*}.$(( ${last##*.} + 1 ))"
+version=${VERSION:-$next}
 out="$root/fork/build/$version"
 [ ! -e "$out" ] || { echo "$out exists already" >&2; exit 1; }
 mkdir -p "$out"
@@ -53,4 +53,4 @@ fi
 
 previous=$(gh release view -R "$repo" --json tagName -q .tagName)
 gh release create "v$version" "$ipa" "$out/apps_ss_lc.json" -R "$repo" --target "$remote_head" --latest \
-    --title "$version" --generate-notes --notes-start-tag "$previous"
+    --title "$version" --notes "Based on LiveContainer $base." --generate-notes --notes-start-tag "$previous"
