@@ -38,7 +38,11 @@ USBMUXD_SOCKET_ADDRESS=UNIX:$HOME/.cache/lc-fork-lab/usbmuxd.sock idevicepair pa
 fork/vphone/lab.py groups
 ```
 
-Build a test package with the wired network patch. In a checkout of seiry/SideStore:
+A published build has no wired network patch and reports "No wifi interface satisfied". To test one, turn on
+*Settings > User Customizations > Cellular Refresh* in SideStore, which skips that check. It opens the Shortcuts app
+and complains about a missing shortcut. Dismiss the message and go back to SideStore, the refresh continues.
+
+For repeated tests, build a package with the wired network patch. In a checkout of seiry/SideStore:
 
 ```sh
 git -C Dependencies/minimuxer apply <LiveContainer>/fork/vphone/minimuxer-wired.patch
@@ -100,5 +104,4 @@ Otherwise the test registers a useless `eu.seiry.tech.<TeamID>.<TeamID>` on your
 ## Not covered
 
 - A real seven day expiry on a real phone. Removing the profiles only stands in for it.
-- The published build cannot refresh in the virtual iPhone, because it lacks the wired network patch.
 - Multitasking mode and app extensions of guest apps with real groups.
