@@ -317,6 +317,7 @@
     NSArray* appGroupsToFind = @[
         @"group.com.SideStore.SideStore",
         @"group.com.rileytestut.AltStore",
+        @"group.eu.seiry.tech",
     ];
     
     // remove the team id prefix in app group id added by SideStore/AltStore
