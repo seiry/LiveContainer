@@ -525,10 +525,9 @@ void *dlopen_nolock(const char *path, int mode) {
         *trylockPtr = hook_libdyld_os_unfair_recursive_lock_trylock;
     }
     
-    ret = builtin_vm_protect(mach_task_self(), vtablePageStart, 16384, false, PROT_READ);
+    builtin_vm_protect(mach_task_self(), vtablePageStart, 16384, false, PROT_READ);
     if(ret != KERN_SUCCESS) {
-        assert(os_tpro_is_supported());
-        os_thread_self_restrict_tpro_to_rw();
+        os_thread_self_restrict_tpro_to_ro();
     }
     
     void *result;
@@ -549,10 +548,9 @@ void *dlopen_nolock(const char *path, int mode) {
         *trylockPtr = origTryLockPtr;
     }
     
-    ret = builtin_vm_protect(mach_task_self(), vtablePageStart, 16384, false, PROT_READ);
+    builtin_vm_protect(mach_task_self(), vtablePageStart, 16384, false, PROT_READ);
     if(ret != KERN_SUCCESS) {
-        assert(os_tpro_is_supported());
-        os_thread_self_restrict_tpro_to_rw();
+        os_thread_self_restrict_tpro_to_ro();
     }
 #else
     litehook_rebind_symbol(libdyldHeader, os_unfair_recursive_lock_lock_with_options, hook_libdyld_os_unfair_recursive_lock_lock_with_options, nil);
