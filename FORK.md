@@ -7,11 +7,12 @@ differs from upstream and why, so that merging upstream stays easy.
 | Repository | Upstream | Default branch | Role |
 |---|---|---|---|
 | [seiry/LiveContainer](https://github.com/seiry/LiveContainer) | LiveContainer/LiveContainer | `main` | The app, the release and the update source |
-| [seiry/SideStore](https://github.com/seiry/SideStore) | LiveContainer/SideStore | `LiveContainerSupport` | The store bundled in the app, with the app group fix |
+| [seiry/SideStore](https://github.com/seiry/SideStore) | LiveContainer/SideStore | `LiveContainerSupport` | The store bundled in the app, with the app group fix and the sign-in fix |
+| [seiry/SideSign](https://github.com/seiry/SideSign) | SideStore/SideSign | `main` | Signing library of SideStore, sends the headers Apple requires to sign in |
 | [seiry/iloader](https://github.com/seiry/iloader) | nab138/iloader | `main` | Installer that downloads this fork |
 | [seiry/isideload](https://github.com/seiry/isideload) | nab138/isideload | `main` | Signing library of iloader, assigns every declared group |
 
-Each repository has its own `FORK.md`.
+seiry/SideSign carries one upstream pull request and has no notes of its own. The other repositories have a `FORK.md`.
 
 ## Differences from upstream
 
@@ -20,7 +21,7 @@ Each repository has its own `FORK.md`.
 | Declare three groups: SideStore, AltStore and `group.eu.seiry.tech` | `entitlements.xml`, the `*.entitlements` of the extensions, `xcconfigs/Global.xcconfig`, `LCUtils.m`, `.github/build_github.sh` | SideStore registers and signs what `ALTAppGroups` and the entitlements declare |
 | Real app groups per container | `LCSharedUtils`, `NSFileManager+GuestHooks.m`, `NSUserDefaults.m`, `LCContainer.swift`, `LCContainerView.swift`, `Localizable.xcstrings` | A guest app normally gets a simulated group folder. This setting gives a chosen container the real one |
 | Update source points to this fork | `SideStoreSupport/SideStoreHooks.m` | Otherwise SideStore offers the upstream build, which drops the groups |
-| Bundled SideStore comes from seiry/SideStore | `.github/build_github.sh` | The app group fix lives there |
+| Bundled SideStore comes from seiry/SideStore | `.github/build_github.sh` | The app group fix and the sign-in fix live there |
 | TPRO goes back to read-only around `dlopen_nolock` | `LiveContainer/Tweaks/Dyld.m` | Opening the built-in SideStore crashed on iOS 27 |
 | Release tooling, feed generator, test tools | `fork/` | Not present upstream, never conflicts |
 

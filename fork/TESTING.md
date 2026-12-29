@@ -56,6 +56,9 @@ Then, in this repository:
 VERSION=3.8.99 SIDESTORE_IPA=<SideStore>/SideStore.ipa fork/release.sh --dry-run
 ```
 
+Connect LocalDevVPN again after each restart of the virtual iPhone. Without it an installation fails with
+`deviceEndpointIp is nil`. A self-installation waits until you press Home.
+
 `lab.py` finds buttons by their label. SideStore is in English; set the virtual iPhone to match if a step cannot
 find one.
 
@@ -101,7 +104,11 @@ Otherwise the test registers a useless `eu.seiry.tech.<TeamID>.<TeamID>` on your
 - **Update.** Install a package with a lower version. My Apps must offer the published version, and the
   installation must pass SideStore's version and hash checks.
 
+- **Sign-in.** Start SideStore with empty data and sign in with an Apple account that does not exist. The request must
+  carry `X-Apple-Client-App-Name` and `X-Apple-I-Client-Bundle-Id`, and Apple must not answer `-20970`.
+
 ## Not covered
 
+- A complete sign-in with a real account. The check above ends when Apple rejects the account.
 - A real seven day expiry on a real phone. Removing the profiles only stands in for it.
 - Multitasking mode and app extensions of guest apps with real groups.
