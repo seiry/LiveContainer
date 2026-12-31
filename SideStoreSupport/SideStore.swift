@@ -154,18 +154,22 @@ class RefreshHandler: NSObject, RefreshServer {
         }
         self.client?.refreshAllApps(withIdentifier: identifier, mangledTypeName: mangledName)
         
-        try await withUnsafeThrowingContinuation { c in
-            self.c = c
-        }
-        
-
-        if let ext {
-            // kill sidestore after 5s so it won't stay in the background #1821
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                ext._kill(9)
+        var refreshError: Error? = nil
+        do {
+            try await withUnsafeThrowingContinuation { c in
+                self.c = c
             }
+        } catch {
+            refreshError = error
         }
-        
+
+        // iOS suspends LiveContainer once the intent returns, so SideStore has to be killed before that. #1821
+        try? await Task.sleep(nanoseconds: 5_000_000_000)
+        ext?._kill(9)
+
+        if let refreshError {
+            throw refreshError
+        }
     }
     
     func updateProgress(_ value: Double) {
