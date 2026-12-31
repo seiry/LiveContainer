@@ -5,7 +5,8 @@ on an Apple silicon Mac. The iOS simulator cannot replace it: provisioning profi
 own installation only exist on a device. The virtual iPhone enforces profiles, so an uncovered app group stops
 the launch as it does on a real phone.
 
-Last full run: 2026-12-24, iOS 27.0 (24A435), LiveContainer 3.8.16, vPhone bundle 3.3.2.
+Last run: 2026-12-31, iOS 27.0 (24A435), LiveContainer 3.9.2, vPhone bundle 3.3.2. Real app groups per container
+were last checked on 2026-12-24.
 
 ## Idea
 
@@ -104,8 +105,13 @@ Otherwise the test registers a useless `eu.seiry.tech.<TeamID>.<TeamID>` on your
 - **Update.** Install a package with a lower version. My Apps must offer the published version, and the
   installation must pass SideStore's version and hash checks.
 
-- **Sign-in.** Start SideStore with empty data and sign in with an Apple account that does not exist. The request must
-  carry `X-Apple-Client-App-Name` and `X-Apple-I-Client-Bundle-Id`, and Apple must not answer `-20970`.
+- **Refresh shortcut.** Close LiveContainer and run "Refresh All Apps" in Shortcuts. `LiveProcess` must disappear from
+  `processes.list` about five seconds after the refresh, without opening LiveContainer. Repeat it with LocalDevVPN
+  disconnected, where the refresh fails, and with the screen locked. With two copies of LiveContainer installed the
+  action exists twice in changing order: check the bundle ID in the log of `BackgroundShortcutRunner`.
+- **Sign-in.** Take a copy of the virtual iPhone, sign out without keeping the anisette data, and sign in as an
+  unknown address at `example.com`. The console log in `Documents/ConsoleLogs` must show error `-1`. `-20970` means that
+  the identity headers are missing. An unknown `icloud.com` address gets `-20970` either way.
 
 ## Not covered
 

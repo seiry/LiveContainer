@@ -7,12 +7,11 @@ differs from upstream and why, so that merging upstream stays easy.
 | Repository | Upstream | Default branch | Role |
 |---|---|---|---|
 | [seiry/LiveContainer](https://github.com/seiry/LiveContainer) | LiveContainer/LiveContainer | `main` | The app, the release and the update source |
-| [seiry/SideStore](https://github.com/seiry/SideStore) | LiveContainer/SideStore | `LiveContainerSupport` | The store bundled in the app, with the app group fix and the sign-in fix |
-| [seiry/SideSign](https://github.com/seiry/SideSign) | SideStore/SideSign | `main` | Signing library of SideStore, sends the headers Apple requires to sign in |
+| [seiry/SideStore](https://github.com/seiry/SideStore) | LiveContainer/SideStore | `LiveContainerSupport` | The store bundled in the app, with the app group fix |
 | [seiry/iloader](https://github.com/seiry/iloader) | nab138/iloader | `main` | Installer that downloads this fork |
 | [seiry/isideload](https://github.com/seiry/isideload) | nab138/isideload | `main` | Signing library of iloader, assigns every declared group |
 
-seiry/SideSign carries one upstream pull request and has no notes of its own. The other repositories have a `FORK.md`.
+Each repository has a `FORK.md`. seiry/SideSign is no longer used: upstream sends the sign-in headers itself.
 
 ## Differences from upstream
 
@@ -21,7 +20,8 @@ seiry/SideSign carries one upstream pull request and has no notes of its own. Th
 | Declare three groups: SideStore, AltStore and `group.eu.seiry.tech` | `entitlements.xml`, the `*.entitlements` of the extensions, `xcconfigs/Global.xcconfig`, `LCUtils.m`, `.github/build_github.sh` | SideStore registers and signs what `ALTAppGroups` and the entitlements declare |
 | Real app groups per container | `LCSharedUtils`, `NSFileManager+GuestHooks.m`, `NSUserDefaults.m`, `LCContainer.swift`, `LCContainerView.swift`, `Localizable.xcstrings` | A guest app normally gets a simulated group folder. This setting gives a chosen container the real one |
 | Update source points to this fork | `SideStoreSupport/SideStoreHooks.m` | Otherwise SideStore offers the upstream build, which drops the groups |
-| Bundled SideStore comes from seiry/SideStore | `.github/build_github.sh` | The app group fix and the sign-in fix live there |
+| Bundled SideStore comes from seiry/SideStore | `.github/build_github.sh` | The app group fix lives there |
+| SideStore is stopped before a refresh shortcut returns, also after an error | `SideStoreSupport/SideStore.swift` | Upstream's 89cc569 uses a timer, which does not run while iOS suspends LiveContainer |
 | TPRO goes back to read-only around `dlopen_nolock` | `LiveContainer/Tweaks/Dyld.m` | Opening the built-in SideStore crashed on iOS 27 |
 | Release tooling, feed generator, test tools | `fork/` | Not present upstream, never conflicts |
 
@@ -77,12 +77,18 @@ That release would become the latest one, and the update source above would brea
 
 ## Follow upstream
 
+As of 2026-12-31 `main` is upstream 3.8.16 (8db9124) plus the cherry-picked 89cc569. The commits from cba0c3a on
+replace the app list with a grid and add add-ons. They are left out on purpose, because we prefer the old interface.
+Until that changes, cherry-pick single fixes with `git cherry-pick -x` instead of merging. A merge also moves global
+tweaks to `Tweaks/global`, and upstream does not migrate existing ones.
+
 ```sh
 git fetch origin
 git merge origin/main
 ```
 
-1. Expect conflicts in `.github/build_github.sh`, `SideStoreHooks.m`, `entitlements.xml` and `Dyld.m`. Drop our
+1. Expect conflicts in `.github/build_github.sh`, `SideStoreHooks.m`, `SideStore.swift`, `LCContainer.swift`,
+   `entitlements.xml` and `Dyld.m`. Drop our
    `Dyld.m` change if upstream fixed iOS 27 itself.
 2. Merge upstream into seiry/SideStore too and read its `FORK.md`. If upstream changed how it handles app groups
    there, read that change before keeping ours.
